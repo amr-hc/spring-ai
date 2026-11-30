@@ -9,6 +9,7 @@ import org.springframework.ai.rag.Query;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -81,7 +82,7 @@ public class AiController {
                                 @RequestParam("username") String username
     ){
         return this.chatClient.prompt()
-                .advisors(semanticCacheAdvisor)
+//                .advisors(semanticCacheAdvisor)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, username))
                 .user(message)
                 .stream().content();

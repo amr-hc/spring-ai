@@ -11,6 +11,7 @@ import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -45,9 +46,9 @@ public class Configration {
 
     @Bean
     public ChatClient getChatClient(
-            ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, FunctionTool functionTool) {
+            ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, FunctionTool functionTool, ToolCallbackProvider toolCallbackProvider) {
         return chatBuilder(chatClientBuilder, chatMemory)
-                .defaultTools(functionTool)
+                .defaultTools(functionTool, toolCallbackProvider)
                 .build();
     }
 
