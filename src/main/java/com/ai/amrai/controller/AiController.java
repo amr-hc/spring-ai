@@ -32,6 +32,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -84,6 +85,7 @@ public class AiController {
         return this.chatClient.prompt()
 //                .advisors(semanticCacheAdvisor)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, username))
+                .toolContext(Map.of("username", username, "progressToken", UUID.randomUUID().toString()))
                 .user(message)
                 .stream().content();
     }
