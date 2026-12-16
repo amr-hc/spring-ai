@@ -7,5 +7,40 @@ services:
     volumes:
       - qdrant-data:/qdrant/storage
 
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus-config.yaml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - spring-ai
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    networks:
+      - spring-ai
+
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    container_name: jaeger
+    pull_policy: always
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    restart: unless-stopped
+
+networks:
+  spring-ai:
+    driver: bridge
+
 volumes:
   qdrant-data:
+  grafana-storage:
