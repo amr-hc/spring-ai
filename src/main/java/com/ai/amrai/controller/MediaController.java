@@ -6,6 +6,7 @@ import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.audio.tts.TextToSpeechModel;
 import org.springframework.ai.audio.tts.TextToSpeechOptions;
 import org.springframework.ai.audio.tts.TextToSpeechPrompt;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.image.ImageModel;
 import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
@@ -16,9 +17,12 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
@@ -32,16 +36,28 @@ public class MediaController {
     private final TranscriptionModel transcriptionModel;
     private final TextToSpeechModel textToSpeechModel;
     private final ImageModel imageModel;
+    private final ChatClient chatClient;
     private final Resource audioFile;
 
     public MediaController(TranscriptionModel transcriptionModel,
                            TextToSpeechModel textToSpeechModel,
                            ImageModel imageModel,
+                           ChatClient.Builder chatClientBuilder,
                            @Value("classpath:SpringAI.mp3") Resource audioFile) {
         this.transcriptionModel = transcriptionModel;
         this.textToSpeechModel = textToSpeechModel;
         this.imageModel = imageModel;
+        this.chatClient = chatClientBuilder.clone()
+                .defaultSystem("Answer briefly in the speaker's language and dialect. Use plain, natural speech without Markdown.")
+                .build();
         this.audioFile = audioFile;
+    }
+
+    @PostMapping(value = "/voice-chat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "audio/mpeg")
+    public byte[] voiceChat(@RequestPart("file") MultipartFile file) {
+        String transcript = transcriptionModel.transcribe(file.getResource());
+        String reply = chatClient.prompt().user(transcript).call().content();
+        return textToSpeechModel.call(reply);
     }
 
     @GetMapping(value = "/transcribe", produces = MediaType.TEXT_PLAIN_VALUE)

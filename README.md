@@ -78,3 +78,19 @@ To save a generated image as a PNG, run this in PowerShell.
 $image = Invoke-RestMethod "http://localhost:8099/api/image?message=Sunrise%20over%20Muscat"
 [IO.File]::WriteAllBytes("$PWD\sunrise.png", [Convert]::FromBase64String($image))
 ```
+
+## Voice chat
+
+Send a recording to `POST /api/voice-chat` as `multipart/form-data` with a file
+field named `file` (up to 20 MB). In Postman, choose **Body → form-data**,
+set the field type to **File**, and select an MP3 or WAV recording.
+
+Each request starts a new conversation. The app transcribes the recording,
+asks the assistant to answer in the speaker's language, and returns the spoken
+reply as MP3 audio (`audio/mpeg`). All three steps use OpenAI and may incur charges.
+
+To save the response locally, run this PowerShell command from the project root.
+
+```powershell
+curl.exe --fail-with-body -F "file=@src/main/resources/SpringAI.mp3" http://localhost:8099/api/voice-chat --output reply.mp3
+```
