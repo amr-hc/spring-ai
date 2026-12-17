@@ -80,13 +80,11 @@ public class MediaController {
 
     @GetMapping(value = "/speech", produces = MediaType.TEXT_PLAIN_VALUE)
     public String speech(@RequestParam("message") String message) throws IOException {
-        requireMessage(message);
         return saveSpeech("output.mp3", textToSpeechModel.call(message));
     }
 
     @GetMapping(value = "/speech-options", produces = MediaType.TEXT_PLAIN_VALUE)
     public String speechWithOptions(@RequestParam("message") String message) throws IOException {
-        requireMessage(message);
         var options = TextToSpeechOptions.builder()
                 .voice(OpenAiAudioSpeechOptions.Voice.NOVA.getValue())
                 .speed(2.0)
@@ -104,13 +102,11 @@ public class MediaController {
 
     @GetMapping(value = "/image", produces = MediaType.TEXT_PLAIN_VALUE)
     public String image(@RequestParam("message") String message) {
-        requireMessage(message);
         return generateImage(new ImagePrompt(message));
     }
 
     @GetMapping(value = "/image-options", produces = MediaType.TEXT_PLAIN_VALUE)
     public String imageWithOptions(@RequestParam("message") String message) {
-        requireMessage(message);
         var options = OpenAiImageOptions.builder()
                 .n(1)
                 .model("gpt-image-2")
@@ -125,11 +121,5 @@ public class MediaController {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No Base64 image returned");
         }
         return base64;
-    }
-
-    private void requireMessage(String message) {
-        if (message.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Message must not be blank");
-        }
     }
 }
