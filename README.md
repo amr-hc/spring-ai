@@ -55,3 +55,26 @@ To view the stored chat messages, run:
 ```sql
 SELECT * FROM SPRING_AI_CHAT_MEMORY;
 ```
+
+## Transcription, speech, and image generation
+
+Start the application with `OPEN_AI_KEY` set. These GET requests use OpenAI
+and may incur charges. Both transcription examples read the synthetic sample
+in `src/main/resources/SpringAI.mp3`. Replace it and rebuild to try another recording.
+
+| GET request | Result |
+| --- | --- |
+| `/api/transcribe` | Plain text |
+| `/api/transcribe-options` | English WebVTT subtitles with timestamps |
+| `/api/speech?message=Hello` | Saves `output.mp3` and returns its path |
+| `/api/speech-options?message=Hello` | Saves `speech-options.mp3` with the Nova voice at twice normal speed |
+| `/api/image?message=Sunrise` | Base64 image from the default model |
+| `/api/image-options?message=Sunrise` | One Base64 image from `gpt-image-2` |
+
+Each speech request overwrites its MP3 in the application's working directory.
+To save a generated image as a PNG, run this in PowerShell.
+
+```powershell
+$image = Invoke-RestMethod "http://localhost:8099/api/image?message=Sunrise%20over%20Muscat"
+[IO.File]::WriteAllBytes("$PWD\sunrise.png", [Convert]::FromBase64String($image))
+```
